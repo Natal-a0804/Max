@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wald der Brüche – Mathe-Abenteuer</title>
+    <style>
+        :root {
+            --game-bg: #2d4a1e;
+            --game-bg-light: #3d5f2a;
+            --game-card: #8b6b4a;
+            --game-card-dark: #6d4f35;
+            --game-card-light: #a5835f;
+            --game-primary: #4a7c3f;
+            --game-accent: #e8a832;
+            --game-accent-soft: #f5c866;
+            --game-text: #3b2a1a;
+            --game-text-light: #fdf3e0;
+            --game-success: #4caf50;
+            --game-error: #c0392b;
+            --game-muted: #b0906f;
+            --game-shadow: rgba(0, 0, 0, 0.35);
+            --game-gold: #ffd700;
+            --game-timer-warning: #e67e22;
+            --game-timer-danger: #c0392b;
+            --font-display: 'Georgia', 'Times New Roman', serif;
+            --font-body: 'Segoe UI', 'Arial', sans-serif;
+            --radius-card: 22px;
+            --radius-btn: 16px;
+            --radius-inner: 12px;
+            --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--game-bg);
+            background-image:
+                radial-gradient(ellipse at 20% 80%, rgba(70, 120, 40, 0.5) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(50, 90, 30, 0.6) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(45, 74, 30, 0.9) 0%, rgba(25, 40, 15, 0.95) 100%),
+                repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(0, 0, 0, 0.04) 40px, rgba(0, 0, 0, 0.04) 42px);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+            color: var(--game-text-light);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .forest-decor {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.7;
+        }
+        .forest-decor.tree-left {
+            bottom: 0;
+            left: 5%;
+            font-size: 90px;
+            opacity: 0.5;
+        }
+        .forest-decor.tree-right {
+            bottom: 0;
+            right: 5%;
+            font-size: 100px;
+            opacity: 0.45;
+        }
+        .forest-decor.mushroom {
+            bottom: 8%;
+            left: 3%;
+            font-size: 40px;
+            opacity: 0.6;
+        }
+        .forest-decor.mushroom2 {
+            bottom: 12%;
+            right: 4%;
+            font-size: 36px;
+            opacity: 0.55;
+        }
+        .forest-decor.acorn {
+            top: 6%;
+            left: 8%;
+            font-size: 28px;
+            opacity: 0.5;
+        }
+        .forest-decor.leaf {
+            top: 8%;
+            right: 8%;
+            font-size: 32px;
+            opacity: 0.45;
+            animation: floatLeaf 5s ease-in-out infinite;
+        }
+
+        @keyframes floatLeaf {
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-15px) rotate(15deg);
+            }
+        }
+
+        .game-container {
+            background: linear-gradient(170deg, rgba(139, 107, 74, 0.92) 0%, rgba(109, 79, 53, 0.95) 50%, rgba(88, 63, 42, 0.98) 100%);
+            border-radius: var(--radius-card);
+            border: 4px solid #5a4229;
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.5),
+                0 5px 15px rgba(0, 0, 0, 0.3),
+                inset 0 2px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -4px 0 rgba(0, 0, 0, 0.2);
+            max-width: 720px;
+            width: 100%;
+            padding: 24px 28px 32px;
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            transition: all var(--transition);
+            background-image: repeating-linear-gradient(0deg, transparent, transparent 8px, rgba(0, 0, 0, 0.03) 8px, rgba(0, 0, 0, 0.03) 10px);
+        }
+
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: calc(var(--radius-card) - 4px);
+            border: 2px solid rgba(255, 240, 200, 0.15);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .game-container>* {
+            position: relative;
+            z-index: 1;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+        .screen.active {
+            display: flex;
+            animation: fadeInScreen 0.5s ease forwards;
+        }
+        @keyframes fadeInScreen {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .game-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.8rem, 5vw, 2.6rem);
+            color: #ffedc0;
+            text-shadow: 3px 3px 0 #5a3a1e, 6px 6px 12px rgba(0, 0, 0, 0.4);
+            letter-spacing: 0.05em;
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+        .game-title .fraction-icon {
+            font-size: 1.3em;
+            display: inline-block;
+            animation: bounceSoft 2s ease-in-out infinite;
+        }
+        @keyframes bounceSoft {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+        .game-subtitle {
+            font-size: 1rem;
+            color: #d4c4a0;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 300;
+        }
+
+        .character-area {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(60, 40, 25, 0.5);
+            border-radius: 18px;
+            padding: 10px 16px;
+            border: 2px solid rgba(255, 230, 180, 0.3);
+            width: 100%;
+            max-width: 420px;
+            justify-content: center;
+        }
+        .character-dog {
+            width: 60px;
+            height: 60px;
+            flex-shrink: 0;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+            transition: transform 0.3s;
+        }
+        .character-dog.happy {
+            animation: dogHappy 0.6s ease;
+        }
+        .character-dog.sad {
+            animation: dogSad 0.5s ease;
+        }
+        @keyframes dogHappy {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            30% {
+                transform: scale(1.15) rotate(-3deg);
+            }
+            60% {
+                transform: scale(1.05) rotate(3deg);
+            }
+        }
+        @keyframes dogSad {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            30% {
+                transform: scale(0.95);
+            }
+            60% {
+                transform: scale(1.02);
+            }
+        }
+
+        .character-speech {
+            background: #fff8ea;
+            color: var(--game-text);
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            line-height: 1.35;
+            border: 2px solid #c9a876;
+            position: relative;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            flex: 1;
+        }
+        .character-speech::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-style: solid;
+            border-width: 8px 12px 8px 0;
+            border-color: transparent #c9a876 transparent transparent;
+        }
+        .character-speech::after {
+            content: '';
+            position: absolute;
+            left: -9px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-style: solid;
+            border-width: 6px 9px 6px 0;
+            border-color: transparent #fff8ea transparent transparent;
+        }
+
+        .btn {
+            font-family: var(--font-body);
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 14px 28px;
+            border-radius: var(--radius-btn);
+            border: 3px solid #5a3a1e;
+            cursor: pointer;
+            transition: all var(--transition);
+            letter-spacing: 0.03em;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            box-shadow: 0 6px 0 #4a2f16, 0 8px 15px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(180deg, #f5d78e 0%, #e8a832 100%);
+            color: #3b2a1a;
+            min-width: 200px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            touch-action: manipulation;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #4a2f16, 0 12px 20px rgba(0, 0, 0, 0.35);
+            background: linear-gradient(180deg, #f8dfa0 0%, #eab544 100%);
+        }
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #4a2f16, 0 5px 10px rgba(0, 0, 0, 0.3);
+        }
+        .btn:disabled,
+        .btn.locked {
+            background: #8a8075;
+            color: #cfc8c0;
+            border-color: #5a5048;
+            box-shadow: 0 4px 0 #4a4038, 0 6px 10px rgba(0, 0, 0, 0.2);
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn.locked:hover {
+            transform: none;
+            box-shadow: 0 4px 0 #4a4038, 0 6px 10px rgba(0, 0, 0, 0.2);
+            background: #8a8075;
+        }
+        .btn-secondary {
+            background: linear-gradient(180deg, #c9b89a 0%, #a0845f 100%);
+            border-color: #5a3a1e;
+            box-shadow: 0 6px 0 #4a2f16, 0 8px 15px rgba(0, 0, 0, 0.3);
+            min-width: 160px;
+            font-size: 0.85rem;
+            padding: 11px 18px;
+        }
+        .btn-secondary:hover {
+            background: linear-gradient(180deg, #d5c5a8 0%, #b0906f 100%);
+        }
+
+        .start-decor-row {
+            display: flex;
+            gap: 12px;
+            font-size: 36px;
+            justify-content: center;
+            margin: 6px 0;
+        }
+        .start-decor-row span {
+            animation: floatLeaf 4s ease-in-out infinite;
+        }
+        .start-decor-row span:nth-child(2) {
+            animation-delay: 0.7s;
+        }
+        .start-decor-row span:nth-child(3) {
+            animation-delay: 1.4s;
+        }
+        .start-decor-row span:nth-child(4) {
+            animation-delay: 2.1s;
+        }
+
+        .level-map {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+            max-width: 420px;
+        }
+        .level-card {
+            background: linear-gradient(170deg, rgba(160, 130, 95, 0.85) 0%, rgba(120, 90, 60, 0.9) 100%);
+            border-radius: 16px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border: 3px solid #5a4229;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all var(--transition);
+            position: relative;
+            text-align: left;
+            touch-action: manipulation;
+        }
+        .level-card.unlocked:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+            border-color: var(--game-accent);
+        }
+        .level-card.locked {
+            cursor: not-allowed;
+            opacity: 0.7;
+            filter: grayscale(0.4);
+        }
+        .level-card .level-icon {
+            font-size: 42px;
+            flex-shrink: 0;
+        }
+        .level-card .level-info {
+            flex: 1;
+        }
+        .level-card .level-name {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            color: #ffedc0;
+            font-weight: 700;
+        }
+        .level-card .level-desc {
+            font-size: 0.8rem;
+            color: #d4c4a0;
+        }
+        .level-card .level-stars {
+            display: flex;
+            gap: 4px;
+            font-size: 20px;
+        }
+        .level-card .level-stars .star {
+            color: #777;
+            transition: all 0.3s;
+        }
+        .level-card .level-stars .star.earned {
+            color: var(--game-gold);
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+            animation: starPop 0.5s ease;
+        }
+        @keyframes starPop {
+            0% {
+                transform: scale(0.5);
+            }
+            60% {
+                transform: scale(1.3);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        .level-card .lock-icon {
+            font-size: 28px;
+            color: #bbb;
+        }
+        .level-card.completed-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--game-accent);
+            color: #3b2a1a;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            border: 2px solid #5a3a1e;
+        }
+
+        .top-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+            margin-bottom: 4px;
+        }
+        .progress-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+        .progress-bar-wrapper {
+            flex: 1;
+            min-width: 150px;
+            height: 18px;
+            background: #3a2a18;
+            border-radius: 10px;
+            border: 2px solid #5a4229;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #7bc26a 0%, #4caf50 50%, #2e7d32 100%);
+            border-radius: 8px;
+            transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            width: 0%;
+        }
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 4px;
+            right: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 4px;
+        }
+        .progress-counter {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #ffedc0;
+            white-space: nowrap;
+            letter-spacing: 0.05em;
+        }
+        .done-remaining {
+            font-size: 0.75rem;
+            color: #cbb594;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+        .timer-display {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffedc0;
+        }
+        .timer-icon {
+            font-size: 1.4rem;
+        }
+        .timer-number {
+            background: #3a2a18;
+            border-radius: 8px;
+            padding: 4px 12px;
+            border: 2px solid #5a4229;
+            min-width: 48px;
+            text-align: center;
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            transition: color 0.3s;
+        }
+        .timer-number.warning {
+            color: var(--game-timer-warning);
+            animation: pulse 0.5s ease infinite alternate;
+        }
+        .timer-number.danger {
+            color: var(--game-timer-danger);
+            animation: pulse 0.3s ease infinite alternate;
+        }
+        @keyframes pulse {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0.6;
+            }
+        }
+
+        .question-area {
+            background: rgba(255, 248, 235, 0.95);
+            color: var(--game-text);
+            border-radius: var(--radius-inner);
+            padding: 18px 20px;
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-weight: 700;
+            border: 3px solid #c9a876;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            line-height: 1.4;
+        }
+        .question-area .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 4px;
+            line-height: 1.1;
+        }
+        .question-area .fraction .frac-top,
+        .question-area .fraction .frac-bottom {
+            font-size: 1.15em;
+            font-weight: 700;
+            padding: 0 8px;
+        }
+        .question-area .fraction .frac-top {
+            border-bottom: 2px solid #3b2a1a;
+        }
+        .question-area .fraction .frac-bottom {
+            border-top: none;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+        }
+        .option-btn {
+            background: linear-gradient(180deg, #fdf3e0 0%, #f0e0c8 100%);
+            color: var(--game-text);
+            border: 3px solid #b0906f;
+            border-radius: var(--radius-inner);
+            padding: 16px 10px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            box-shadow: 0 4px 0 #8a6b4a, 0 5px 10px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            font-family: var(--font-body);
+            position: relative;
+            min-height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            touch-action: manipulation;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #8a6b4a, 0 8px 15px rgba(0, 0, 0, 0.25);
+            border-color: var(--game-accent);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #8a6b4a, 0 3px 6px rgba(0, 0, 0, 0.2);
+        }
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.85;
+        }
+        .option-btn.correct-highlight {
+            border-color: var(--game-success);
+            background: linear-gradient(180deg, #d4edda 0%, #b7dfb9 100%);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.4), 0 4px 0 #3d8b40;
+            transform: scale(1.02);
+        }
+        .option-btn.correct-highlight::after {
+            content: '✓ Richtig!';
+            position: absolute;
+            top: -12px;
+            right: 8px;
+            background: var(--game-success);
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        .option-btn.wrong-highlight {
+            border-color: var(--game-error);
+            background: linear-gradient(180deg, #f5d5d3 0%, #e8b7b4 100%);
+            box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.4), 0 4px 0 #a93226;
+            animation: shake 0.5s ease;
+        }
+        .option-btn.wrong-highlight::after {
+            content: '✗ Nicht richtig';
+            position: absolute;
+            top: -12px;
+            right: 8px;
+            background: var(--game-error);
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        .option-btn.muted-out {
+            opacity: 0.5;
+            filter: grayscale(0.3);
+        }
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            15% {
+                transform: translateX(-8px);
+            }
+            30% {
+                transform: translateX(8px);
+            }
+            45% {
+                transform: translateX(-6px);
+            }
+            60% {
+                transform: translateX(6px);
+            }
+            75% {
+                transform: translateX(-3px);
+            }
+            90% {
+                transform: translateX(3px);
+            }
+        }
+
+        .explanation-box {
+            background: rgba(255, 248, 235, 0.9);
+            color: var(--game-text);
+            border-radius: var(--radius-inner);
+            padding: 14px 16px;
+            font-size: 0.9rem;
+            line-height: 1.45;
+            border-left: 6px solid var(--game-accent);
+            width: 100%;
+            text-align: left;
+            display: none;
+            animation: fadeInScreen 0.4s ease forwards;
+        }
+        .explanation-box.visible {
+            display: block;
+        }
+        .explanation-box.correct {
+            border-left-color: var(--game-success);
+        }
+        .explanation-box.wrong {
+            border-left-color: var(--game-error);
+        }
+
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+        .confetti-piece {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            top: -20px;
+            animation: confettiFall linear forwards;
+            border-radius: 3px;
+        }
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(105vh) rotate(720deg) scale(0.4);
+                opacity: 0;
+            }
+        }
+
+        .final-result-card {
+            background: rgba(255, 248, 235, 0.92);
+            color: var(--game-text);
+            border-radius: var(--radius-inner);
+            padding: 24px 20px;
+            width: 100%;
+            border: 3px solid #c9a876;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .final-score {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            font-weight: 700;
+            color: #e8a832;
+            text-shadow: 2px 2px 0 #5a3a1e;
+        }
+        .final-details {
+            font-size: 0.95rem;
+            color: #5a4a3a;
+            line-height: 1.5;
+        }
+        .error-review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            max-height: 220px;
+            overflow-y: auto;
+            padding-right: 6px;
+            text-align: left;
+        }
+        .error-review-item {
+            background: #f9f0e0;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.85rem;
+            border: 2px solid #d4c4a0;
+        }
+        .error-review-item .err-q {
+            font-weight: 600;
+        }
+        .error-review-item .err-a {
+            color: var(--game-error);
+            font-weight: 600;
+        }
+        .error-review-item .err-correct {
+            color: var(--game-success);
+            font-weight: 600;
+        }
+
+        .btn-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        .locked-tooltip {
+            position: absolute;
+            bottom: -48px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #e8a832;
+            color: #3b2a1a;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 50;
+        }
+        .locked-tooltip.show {
+            opacity: 1;
+        }
+
+        .sound-toggle {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid #c9a876;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            color: #ffedc0;
+            z-index: 20;
+            touch-action: manipulation;
+        }
+        .sound-toggle:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .celebrate-pulse {
+            animation: celebratePulse 0.8s ease;
+        }
+        @keyframes celebratePulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7);
+            }
+            100% {
+                box-shadow: 0 0 0 30px rgba(255, 215, 0, 0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 16px 14px 20px;
+                border-radius: 16px;
+                margin: 8px;
+            }
+            .options-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            .btn {
+                min-width: 150px;
+                padding: 12px 20px;
+                font-size: 0.9rem;
+            }
+            .btn-secondary {
+                min-width: 120px;
+                padding: 9px 14px;
+                font-size: 0.78rem;
+            }
+            .question-area {
+                font-size: 1.1rem;
+                padding: 14px;
+            }
+            .option-btn {
+                padding: 12px 8px;
+                font-size: 0.95rem;
+                min-height: 46px;
+            }
+            .character-dog {
+                width: 48px;
+                height: 48px;
+            }
+            .character-speech {
+                font-size: 0.8rem;
+                padding: 8px 10px;
+            }
+            .final-score {
+                font-size: 2.2rem;
+            }
+            .level-card {
+                padding: 14px;
+            }
+            .level-card .level-icon {
+                font-size: 32px;
+            }
+            .forest-decor.tree-left {
+                font-size: 60px;
+            }
+            .forest-decor.tree-right {
+                font-size: 70px;
+            }
+            .sound-toggle {
+                top: 8px;
+                right: 8px;
+                width: 30px;
+                height: 30px;
+                font-size: 14px;
+            }
+        }
+        @media (max-width: 380px) {
+            .game-container {
+                padding: 12px 10px 16px;
+            }
+            .game-title {
+                font-size: 1.4rem;
+            }
+            .options-grid {
+                gap: 6px;
+            }
+            .btn {
+                min-width: 120px;
+                padding: 10px 16px;
+                font-size: 0.82rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Forest decorations -->
+    <div class="forest-decor tree-left">🌲</div>
+    <div class="forest-decor tree-right">🌲</div>
+    <div class="forest-decor mushroom">🍄</div>
+    <div class="forest-decor mushroom2">🍄</div>
+    <div class="forest-decor acorn">🌰</div>
+    <div class="forest-decor leaf">🍃</div>
+
+    <!-- Confetti container -->
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <div class="game-container" id="gameContainer">
+        <!-- Sound toggle -->
+        <div class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Ton an/aus">🔊</div>
+
+        <!-- START SCREEN -->
+        <div class="screen active" id="startScreen">
+            <div class="start-decor-row">
+                <span>🍄</span><span>🌲</span><span>🌰</span><span>🍃</span><span>🌲</span>
+            </div>
+            <h1 class="game-title">Wald der Brüche</h1>
+            <p class="game-subtitle">Ein Mathe-Abenteuer · 5. Klasse</p>
+            <div class="character-area">
+                <svg class="character-dog" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="40" cy="48" rx="28" ry="24" fill="#C68642"/>
+                    <ellipse cx="18" cy="28" rx="10" ry="16" fill="#A0622F" transform="rotate(-25 18 28)"/>
+                    <ellipse cx="62" cy="28" rx="10" ry="16" fill="#A0622F" transform="rotate(25 62 28)"/>
+                    <ellipse cx="40" cy="52" rx="16" ry="12" fill="#F0D9B5"/>
+                    <ellipse cx="40" cy="48" rx="7" ry="5" fill="#3B2A1A"/>
+                    <circle cx="28" cy="38" r="4" fill="#3B2A1A"/>
+                    <circle cx="52" cy="38" r="4" fill="#3B2A1A"/>
+                    <circle cx="29.5" cy="37" r="1.5" fill="#fff"/>
+                    <circle cx="53.5" cy="37" r="1.5" fill="#fff"/>
+                    <path d="M40 52 Q40 58 34 60 Q40 62 46 60 Q40 58 40 52Z" fill="#E87D7D"/>
+                    <path d="M32 54 Q38 60 48 54" stroke="#3B2A1A" stroke-width="2" fill="none" stroke-linecap="round"/>
+                </svg>
+                <div class="character-speech" id="startSpeech">
+                    Wuff! Ich bin Jascha! Gemeinsam meistern wir die Brüche im Zauberwald! 🌳
+                </div>
+            </div>
+            <button class="btn" id="startBtn" onclick="showLevelMap()">Spiel starten</button>
+        </div>
+
+        <!-- LEVEL MAP SCREEN -->
+        <div class="screen" id="levelMapScreen">
+            <h2 class="game-title" style="font-size:1.6rem;">Wähle deinen Weg</h2>
+            <div class="level-map" id="levelMap"></div>
+            <button class="btn btn-secondary" onclick="showStart()">← Zurück</button>
+        </div>
+
+        <!-- GAME SCREEN -->
+        <div class="screen" id="gameScreen">
+            <div class="top-panel">
+                <div class="progress-row">
+                    <div class="progress-bar-wrapper">
+                        <div class="progress-bar-fill" id="progressFill"></div>
+                    </div>
+                    <span class="progress-counter" id="progressCounter">Aufgabe 1 von 5</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                    <span class="done-remaining" id="doneRemaining">Geschafft: 0 | Übrig: 5</span>
+                    <div class="timer-display">
+                        <span class="timer-icon">⏱️</span>
+                        <span class="timer-number" id="timerNumber">30</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="character-area">
+                <svg class="character-dog" id="gameDog" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="40" cy="48" rx="28" ry="24" fill="#C68642"/>
+                    <ellipse cx="18" cy="28" rx="10" ry="16" fill="#A0622F" transform="rotate(-25 18 28)"/>
+                    <ellipse cx="62" cy="28" rx="10" ry="16" fill="#A0622F" transform="rotate(25 62 28)"/>
+                    <ellipse cx="40" cy="52" rx="16" ry="12" fill="#F0D9B5"/>
+                    <ellipse cx="40" cy="48" rx="7" ry="5" fill="#3B2A1A"/>
+                    <circle cx="28" cy="38" r="4" fill="#3B2A1A"/>
+                    <circle cx="52" cy="38" r="4" fill="#3B2A1A"/>
+                    <circle cx="29.5" cy="37" r="1.5" fill="#fff"/>
+                    <circle cx="53.5" cy="37" r="1.5" fill="#fff"/>
+                    <path d="M40 52 Q40 58 34 60 Q40 62 46 60 Q40 58 40 52Z" fill="#E87D7D"/>
+                    <path d="M32 54 Q38 60 48 54" stroke="#3B2A1A" stroke-width="2" fill="none" stroke-linecap="round"/>
+                </svg>
+                <div class="character-speech" id="gameSpeech">
+                    Los geht's! Klicke auf die richtige Antwort! 🐾
+                </div>
+            </div>
+
+            <div class="question-area" id="questionArea"></div>
+
+            <div class="options-grid" id="optionsGrid"></div>
+
+            <div class="explanation-box" id="explanationBox"></div>
+
+            <div class="btn-wrapper">
+                <button class="btn locked" id="nextBtn" onclick="handleNext()">Weiter →</button>
+                <div class="locked-tooltip" id="lockedTooltip">Bearbeite zuerst die Aufgabe!</div>
+            </div>
+        </div>
+
+        <!-- FINAL SCREEN -->
+        <div class="screen" id="finalScreen">
+            <h2 class="game-title" style="font-size:2rem;">🎉 Mission erfüllt! 🎉</h2>
+            <div class="character-area">
+                <svg class="character-dog happy" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="40" cy="48" rx="28" ry="24" fill="#C68642"/>
+                    <ellipse cx="18" cy="28" rx="10" ry="16" fill="#A0622F" transform="rotate(-25 18 28)"/>
+                    <ellipse cx="62" cy="28" rx="10" ry="16" fill="#A0622F" transform="rotate(25 62 28)"/>
+                    <ellipse cx="40" cy="52" rx="16" ry="12" fill="#F0D9B5"/>
+                    <ellipse cx="40" cy="48" rx="7" ry="5" fill="#3B2A1A"/>
+                    <circle cx="28" cy="38" r="4" fill="#3B2A1A"/>
+                    <circle cx="52" cy="38" r="4" fill="#3B2A1A"/>
+                    <circle cx="29.5" cy="37" r="1.5" fill="#fff"/>
+                    <circle cx="53.5" cy="37" r="1.5" fill="#fff"/>
+                    <path d="M40 52 Q40 58 34 60 Q40 62 46 60 Q40 58 40 52Z" fill="#E87D7D"/>
+                    <path d="M30 52 Q38 62 50 52" stroke="#3B2A1A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                </svg>
+                <div class="character-speech" id="finalSpeech">
+                    Wuff! Du warst großartig! Ich bin so stolz auf dich! 🐕✨
+                </div>
+            </div>
+            <div class="final-result-card">
+                <div class="final-score" id="finalScore">0/0</div>
+                <div class="final-details" id="finalDetails"></div>
+                <div id="errorReviewContainer" style="display:none;margin-top:14px;">
+                    <h3 style="font-family:var(--font-display);color:#5a3a1e;margin-bottom:8px;">📋 Fehler ansehen</h3>
+                    <div class="error-review-list" id="errorReviewList"></div>
+                </div>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+                <button class="btn" onclick="resetGame()">Nochmal spielen</button>
+                <button class="btn btn-secondary" id="reviewBtn" onclick="toggleErrorReview()">Fehler ansehen</button>
+            </div>
+            <button class="btn btn-secondary" onclick="showLevelMap()">← Zurück zur Karte</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== DATA ====================
+            const levelsData = [
+                { id: 1, name: 'Lichtung', desc: 'Leichte Brüche', icon: '🌤️', unlocked: true, stars: 0 },
+                { id: 2, name: 'Waldweg', desc: 'Mittlere Brüche', icon: '🌳', unlocked: false, stars: 0 },
+                { id: 3, name: 'Gipfel', desc: 'Schwere Brüche', icon: '⛰️', unlocked: false, stars: 0 }
+            ];
+
+            const allQuestions = [
+                // Level 1 - Leicht (2 Fragen)
+                {
+                    level: 1,
+                    question: 'Welcher Bruch ist der größte?',
+                    options: ['1/2', '1/4', '1/8', '1/10'],
+                    correctIndex: 0,
+                    explanationCorrect: 'Prima! Je kleiner der Nenner, desto größer sind die Teile. 1/2 ist ein halbes Ganzes – der größte Bruch hier! 🌟',
+                    explanationWrong: 'Schau auf den Nenner: Je größer der Nenner, desto kleiner die Teile. 1/2 ist am größten, weil das Ganze nur in 2 Teile geteilt wird. Du schaffst das! 💪'
+                }, {
+                    level: 1,
+                    question: 'Wie nennt man die Zahl über dem Bruchstrich?',
+                    options: ['Zähler', 'Nenner', 'Teiler', 'Ganzer'],
+                    correctIndex: 0,
+                    explanationCorrect: 'Genau! Der Zähler zählt die Teile, die wir haben. Über dem Bruchstrich steht der Zähler. 👍',
+                    explanationWrong: 'Über dem Bruchstrich steht der Zähler. Er zählt, wie viele Teile wir nehmen. Der Nenner steht unter dem Bruchstrich. Nicht schlimm – jetzt weißt du es! 🙂'
+                },
+                // Level 2 - Mittel (2 Fragen)
+                {
+                    level: 2,
+                    question: 'Welcher Bruch entspricht 0,5?',
+                    options: ['1/2', '1/3', '2/3', '1/4'],
+                    correctIndex: 0,
+                    explanationCorrect: 'Richtig! 0,5 ist die Hälfte von 1, also 1/2. Wunderbar! 🎯',
+                    explanationWrong: '0,5 ist die Hälfte von 1. Die Hälfte als Bruch ist 1/2. Fast geschafft – beim nächsten Mal klappt es! 🤗'
+                }, {
+                    level: 2,
+                    question: 'Was ergibt 1/2 + 1/2?',
+                    options: ['1', '1/4', '2/3', '1/3'],
+                    correctIndex: 0,
+                    explanationCorrect: 'Super! Zwei Hälften ergeben ein Ganzes: 1/2 + 1/2 = 1. Du bist ein Bruch-Profi! 🏆',
+                    explanationWrong: 'Zwei Hälften zusammen ergeben ein Ganzes. Also: 1/2 + 1/2 = 1. Keine Sorge – Übung macht den Meister! 🐾'
+                },
+                // Level 3 - Schwer (1 Frage)
+                {
+                    level: 3,
+                    question: 'Welcher Bruch ist gleich 2/3?',
+                    options: ['4/6', '3/4', '5/8', '2/5'],
+                    correctIndex: 0,
+                    explanationCorrect: 'Spitze! 2/3 erweitert mit 2 ergibt 4/6. Beide Brüche sind gleich groß. Du bist bereit für den Gipfel! 🏔️',
+                    explanationWrong: '2/3 kann man erweitern: Zähler und Nenner mit 2 multiplizieren → 4/6. Also ist 4/6 = 2/3. Du hast es fast! 🌟'
+                }
+            ];
+
+            const characterLines = {
+                correct: [
+                    'Wuff! Das hast du super gemacht! 🎉',
+                    'Toll! Du bist ein echter Bruch-Profi! 🌟',
+                    'Fantastisch! Ich wusste, du schaffst das! 💪',
+                    'Wunderbar! Weiter so! 🐾'
+                ],
+                wrong: [
+                    'Nicht schlimm! Fehler helfen beim Lernen. 🤗',
+                    'Fast! Schau dir den Bruch nochmal genau an. 👀',
+                    'Das war knapp! Beim nächsten Mal klappt es bestimmt! 💛',
+                    'Keine Sorge! Ich bin bei dir. 🐕'
+                ],
+                hint: [
+                    'Tipp: Schau dir Zähler und Nenner genau an. 🔍',
+                    'Denk daran: Der Nenner zeigt, in wie viele Teile geteilt wird. 🧩',
+                    'Versuch es nochmal! Ich glaub an dich. 🌈'
+                ],
+                final: [
+                    'Wuff! Du warst großartig! Ich bin so stolz auf dich! 🐕✨',
+                    'Mission erfüllt! Du hast den Wald der Brüche gemeistert! 🌟',
+                    'Du hast das toll gemacht! Bis zum nächsten Mal! 🍀'
+                ],
+                timeout: [
+                    'Oh, die Zeit ist um! Schauen wir uns die Lösung an. ⏰',
+                    'Kein Problem – die Zeit war knapp. Hier ist die Antwort! 🕐'
+                ],
+                levelUnlocked: [
+                    'Ein neuer Weg ist frei! Weiter geht\'s! 🎉',
+                    'Wuff! Du hast das nächste Level freigeschaltet! 🔓'
+                ]
+            };
+
+            // ==================== STATE ====================
+            let currentLevel = 1;
+            let currentQuestionIndex = 0;
+            let currentQuestions = [];
+            let levelResults = {};
+            let allErrors = [];
+            let timerInterval = null;
+            let timeLeft = 30;
+            let answered = false;
+            let timedOut = false;
+            let correctCount = 0;
+            let totalAnswered = 0;
+            let timedOutCount = 0;
+            let gameStats = { correct: 0, total: 0, timedOut: 0, errors: [] };
+            let soundEnabled = true;
+
+            // ==================== DOM REFS ====================
+            const startScreen = document.getElementById('startScreen');
+            const levelMapScreen = document.getElementById('levelMapScreen');
+            const gameScreen = document.getElementById('gameScreen');
+            const finalScreen = document.getElementById('finalScreen');
+            const levelMap = document.getElementById('levelMap');
+            const progressFill = document.getElementById('progressFill');
+            const progressCounter = document.getElementById('progressCounter');
+            const doneRemaining = document.getElementById('doneRemaining');
+            const timerNumber = document.getElementById('timerNumber');
+            const questionArea = document.getElementById('questionArea');
+            const optionsGrid = document.getElementById('optionsGrid');
+            const explanationBox = document.getElementById('explanationBox');
+            const nextBtn = document.getElementById('nextBtn');
+            const lockedTooltip = document.getElementById('lockedTooltip');
+            const gameSpeech = document.getElementById('gameSpeech');
+            const gameDog = document.getElementById('gameDog');
+            const finalScore = document.getElementById('finalScore');
+            const finalDetails = document.getElementById('finalDetails');
+            const finalSpeech = document.getElementById('finalSpeech');
+            const errorReviewContainer = document.getElementById('errorReviewContainer');
+            const errorReviewList = document.getElementById('errorReviewList');
+            const reviewBtn = document.getElementById('reviewBtn');
+            const confettiContainer = document.getElementById('confettiContainer');
+            const soundToggle = document.getElementById('soundToggle');
+
+            // ==================== AUDIO (deutsch, natürliche Brüche) ====================
+            const fractionToSpeech = {
+                '1/2': 'ein halb',
+                '1/3': 'ein Drittel',
+                '2/3': 'zwei Drittel',
+                '1/4': 'ein Viertel',
+                '3/4': 'drei Viertel',
+                '1/5': 'ein Fünftel',
+                '2/5': 'zwei Fünftel',
+                '3/5': 'drei Fünftel',
+                '4/5': 'vier Fünftel',
+                '1/6': 'ein Sechstel',
+                '5/6': 'fünf Sechstel',
+                '1/8': 'ein Achtel',
+                '3/8': 'drei Achtel',
+                '5/8': 'fünf Achtel',
+                '7/8': 'sieben Achtel',
+                '1/10': 'ein Zehntel',
+                '3/10': 'drei Zehntel',
+                '7/10': 'sieben Zehntel',
+                '1/100': 'ein Hundertstel'
+            };
+
+            function convertFractionToSpeech(text) {
+                // Ersetzt Brüche der Form a/b durch natürliche Sprache
+                return text.replace(/(\d+)\/(\d+)/g, (match, num, den) => {
+                    const key = `${num}/${den}`;
+                    if (fractionToSpeech[key]) return fractionToSpeech[key];
+                    // Fallback: "a geteilt durch b"
+                    const numWords = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht',
+                        'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn',
+                        'siebzehn', 'achtzehn', 'neunzehn', 'zwanzig'
+                    ];
+                    const denWords = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht',
+                        'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn',
+                        'siebzehn', 'achtzehn', 'neunzehn', 'zwanzig'
+                    ];
+                    const numInt = parseInt(num);
+                    const denInt = parseInt(den);
+                    if (numInt <= 20 && denInt <= 20) {
+                        return `${numWords[numInt]} geteilt durch ${denWords[denInt]}`;
+                    }
+                    return `${num} geteilt durch ${den}`;
+                });
+            }
+
+            function speak(text) {
+                if (!soundEnabled) return;
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(convertFractionToSpeech(text));
+                    utterance.lang = 'de-DE';
+                    utterance.rate = 1.0;
+                    utterance.pitch = 1.0;
+                    window.speechSynthesis.speak(utterance);
+                }
+            }
+
+            function toggleSound() {
+                soundEnabled = !soundEnabled;
+                soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+                if (!soundEnabled) window.speechSynthesis.cancel();
+            }
+
+            // ==================== UTILITY ====================
+            function shuffleArray(arr) {
+                const a = [...arr];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+
+            function getRandomLine(arr) {
+                return arr[Math.floor(Math.random() * arr.length)];
+            }
+
+            function updateLevelsData() {
+                levelsData.forEach((lvl, idx) => {
+                    if (idx === 0) {
+                        lvl.unlocked = true;
+                    } else {
+                        const prev = levelResults[levelsData[idx - 1].id];
+                        if (prev && prev.correct / prev.total >= 0.7) {
+                            lvl.unlocked = true;
+                        } else {
+                            lvl.unlocked = false;
+                        }
+                    }
+                });
+            }
+
+            function renderLevelMap() {
+                updateLevelsData();
+                levelMap.innerHTML = '';
+                levelsData.forEach((lvl) => {
+                    const stars = levelResults[lvl.id] ? levelResults[lvl.id].stars : 0;
+                    const card = document.createElement('div');
+                    card.className = 'level-card ' + (lvl.unlocked ? 'unlocked' : 'locked');
+                    if (lvl.unlocked) {
+                        card.setAttribute('onclick', `startLevel(${lvl.id})`);
+                    }
+                    const starsHtml = [1, 2, 3].map(i =>
+                        `<span class="star ${i <= stars ? 'earned' : ''}">★</span>`
+                    ).join('');
+                    const lockIcon = lvl.unlocked ? '' : '<span class="lock-icon">🔒</span>';
+                    const completedBadge = (levelResults[lvl.id] && levelResults[lvl.id].total > 0) ?
+                        '<span class="completed-badge">✓</span>' : '';
+                    card.innerHTML = `
+                        <div class="level-icon">${lvl.icon}</div>
+                        <div class="level-info">
+                            <div class="level-name">${lvl.name}</div>
+                            <div class="level-desc">${lvl.desc}</div>
+                        </div>
+                        <div class="level-stars">${starsHtml}</div>
+                        ${lockIcon}
+                        ${completedBadge}
+                    `;
+                    levelMap.appendChild(card);
+                });
+            }
+
+            function showScreen(screen) {
+                [startScreen, levelMapScreen, gameScreen, finalScreen].forEach(s => s.classList.remove('active'));
+                screen.classList.add('active');
+                if (screen === levelMapScreen) renderLevelMap();
+            }
+
+            function showStart() {
+                showScreen(startScreen);
+                document.getElementById('startSpeech').textContent =
+                    'Wuff! Ich bin Jascha! Gemeinsam meistern wir die Brüche im Zauberwald! 🌳';
+                speak('Willkommen im Wald der Brüche! Ich bin Jascha, dein Begleiter. Zusammen schaffen wir das!');
+            }
+
+            function showLevelMap() {
+                stopTimer();
+                showScreen(levelMapScreen);
+            }
+
+            // ==================== LEVEL START ====================
+            function startLevel(levelId) {
+                const lvl = levelsData.find(l => l.id === levelId);
+                if (!lvl || !lvl.unlocked) return;
+                currentLevel = levelId;
+                currentQuestions = allQuestions.filter(q => q.level === levelId);
+                currentQuestionIndex = 0;
+                currentQuestions = shuffleArray(currentQuestions);
+                correctCount = 0;
+                totalAnswered = 0;
+                timedOutCount = 0;
+                allErrors = [];
+                showScreen(gameScreen);
+                startQuestion();
+            }
+
+            // ==================== QUESTION ====================
+            function startQuestion() {
+                if (currentQuestionIndex >= currentQuestions.length) {
+                    finishLevel();
+                    return;
+                }
+                answered = false;
+                timedOut = false;
+                const q = currentQuestions[currentQuestionIndex];
+                const totalInLevel = currentQuestions.length;
+
+                progressCounter.textContent = `Aufgabe ${currentQuestionIndex + 1} von ${totalInLevel}`;
+                doneRemaining.textContent =
+                    `Geschafft: ${totalAnswered} | Übrig: ${totalInLevel - totalAnswered}`;
+                progressFill.style.width = `${(correctCount / totalInLevel) * 100}%`;
+
+                questionArea.innerHTML = formatQuestionText(q.question);
+                optionsGrid.innerHTML = '';
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = opt;
+                    btn.setAttribute('data-index', idx);
+                    btn.onclick = function() { selectAnswer(idx); };
+                    optionsGrid.appendChild(btn);
+                });
+
+                explanationBox.classList.remove('visible', 'correct', 'wrong');
+                explanationBox.textContent = '';
+                nextBtn.classList.add('locked');
+                nextBtn.disabled = true;
+                lockedTooltip.classList.remove('show');
+
+                gameSpeech.textContent = getRandomLine(characterLines.hint);
+                gameDog.className = 'character-dog';
+
+                // Spreche die Frage
+                const spokenText = q.question;
+                speak(spokenText);
+
+                startTimer();
+            }
+
+            function formatQuestionText(text) {
+                return text.replace(/(\d+)\/(\d+)/g, (match, num, den) => {
+                    return `<span class="fraction"><span class="frac-top">${num}</span><span class="frac-bottom">${den}</span></span>`;
+                });
+            }
+
+            function startTimer() {
+                stopTimer();
+                timeLeft = 30;
+                timerNumber.textContent = timeLeft;
+                timerNumber.classList.remove('warning', 'danger');
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    timerNumber.textContent = timeLeft;
+                    if (timeLeft <= 10) timerNumber.classList.add('warning');
+                    if (timeLeft <= 5) timerNumber.classList.add('danger');
+                    if (timeLeft <= 0) {
+                        stopTimer();
+                        handleTimeout();
+                    }
+                }, 1000);
+            }
+
+            function stopTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                timerNumber.classList.remove('warning', 'danger');
+            }
+
+            function handleTimeout() {
+                if (answered) return;
+                answered = true;
+                timedOut = true;
+                const q = currentQuestions[currentQuestionIndex];
+                timedOutCount++;
+                totalAnswered++;
+
+                const btns = optionsGrid.querySelectorAll('.option-btn');
+                btns.forEach((btn, idx) => {
+                    btn.disabled = true;
+                    if (idx === q.correctIndex) {
+                        btn.classList.add('correct-highlight');
+                    } else {
+                        btn.classList.add('muted-out');
+                    }
+                });
+
+                explanationBox.textContent = q.explanationWrong;
+                explanationBox.classList.add('visible', 'wrong');
+                gameSpeech.textContent = getRandomLine(characterLines.timeout);
+                gameDog.className = 'character-dog sad';
+
+                allErrors.push({
+                    question: q.question,
+                    options: q.options,
+                    correctIndex: q.correctIndex,
+                    chosenIndex: null,
+                    level: currentLevel,
+                    timedOut: true
+                });
+
+                speak(q.explanationWrong);
+                enableNext();
+                updateDoneRemaining();
+            }
+
+            function selectAnswer(idx) {
+                if (answered) return;
+                answered = true;
+                stopTimer();
+
+                const q = currentQuestions[currentQuestionIndex];
+                const btns = optionsGrid.querySelectorAll('.option-btn');
+                const isCorrect = idx === q.correctIndex;
+
+                btns.forEach(btn => btn.disabled = true);
+
+                if (isCorrect) {
+                    btns[idx].classList.add('correct-highlight');
+                    correctCount++;
+                    gameSpeech.textContent = getRandomLine(characterLines.correct);
+                    gameDog.className = 'character-dog happy';
+                    explanationBox.textContent = q.explanationCorrect;
+                    explanationBox.classList.add('visible', 'correct');
+                    speak(q.explanationCorrect);
+                    spawnConfetti();
+                } else {
+                    btns[idx].classList.add('wrong-highlight');
+                    btns[q.correctIndex].classList.add('correct-highlight');
+                    btns.forEach((btn, i) => {
+                        if (i !== idx && i !== q.correctIndex) btn.classList.add('muted-out');
+                    });
+                    gameSpeech.textContent = getRandomLine(characterLines.wrong);
+                    gameDog.className = 'character-dog sad';
+                    explanationBox.textContent = q.explanationWrong;
+                    explanationBox.classList.add('visible', 'wrong');
+                    speak(q.explanationWrong);
+
+                    allErrors.push({
+                        question: q.question,
+                        options: q.options,
+                        correctIndex: q.correctIndex,
+                        chosenIndex: idx,
+                        level: currentLevel,
+                        timedOut: false
+                    });
+                }
+
+                totalAnswered++;
+                updateDoneRemaining();
+                enableNext();
+
+                // Fortschrittsbalken aktualisieren (basierend auf richtigen Antworten im Level)
+                const totalInLevel = currentQuestions.length;
+                progressFill.style.width = `${(correctCount / totalInLevel) * 100}%`;
+
+                // Wenn alle Fragen im Level richtig beantwortet wurden, kleine Feier
+                if (correctCount === totalInLevel) {
+                    gameContainer.classList.add('celebrate-pulse');
+                    setTimeout(() => gameContainer.classList.remove('celebrate-pulse'), 800);
+                }
+            }
+
+            function updateDoneRemaining() {
+                const totalInLevel = currentQuestions.length;
+                const done = totalAnswered;
+                const remaining = Math.max(0, totalInLevel - done);
+                doneRemaining.textContent = `Geschafft: ${done} | Übrig: ${remaining}`;
+                progressCounter.textContent = `Aufgabe ${Math.min(currentQuestionIndex + 1, totalInLevel)} von ${totalInLevel}`;
+            }
+
+            function enableNext() {
+                nextBtn.classList.remove('locked');
+                nextBtn.disabled = false;
+            }
+
+            function handleNext() {
+                if (nextBtn.disabled || nextBtn.classList.contains('locked')) {
+                    lockedTooltip.classList.add('show');
+                    setTimeout(() => lockedTooltip.classList.remove('show'), 1200);
+                    return;
+                }
+                currentQuestionIndex++;
+                if (currentQuestionIndex >= currentQuestions.length) {
+                    finishLevel();
+                } else {
+                    startQuestion();
+                }
+            }
+
+            // ==================== LEVEL FINISH ====================
+            function finishLevel() {
+                stopTimer();
+                const total = currentQuestions.length;
+                const correct = correctCount;
+                const pct = total > 0 ? correct / total : 0;
+
+                let stars = 0;
+                if (pct >= 1.0) stars = 3;
+                else if (pct >= 0.7) stars = 2;
+                else if (pct > 0) stars = 1;
+
+                const prevBest = levelResults[currentLevel] ? levelResults[currentLevel].stars : 0;
+                if (stars > prevBest) {
+                    levelResults[currentLevel] = { correct, total, stars, timedOut: timedOutCount };
+                } else {
+                    levelResults[currentLevel] = {
+                        correct: Math.max(correct, levelResults[currentLevel]?.correct || 0),
+                        total,
+                        stars: Math.max(stars, prevBest),
+                        timedOut: timedOutCount
+                    };
+                }
+
+                gameStats.errors = gameStats.errors.concat(allErrors);
+                gameStats.correct += correct;
+                gameStats.total += total;
+                gameStats.timedOut += timedOutCount;
+
+                const allCompleted = levelsData.every(lvl => levelResults[lvl.id] && levelResults[lvl.id].total > 0);
+
+                if (allCompleted) {
+                    showFinalScreen();
+                } else {
+                    showScreen(levelMapScreen);
+                    const nextLvl = levelsData.find(l => l.id === currentLevel + 1);
+                    if (nextLvl && pct >= 0.7 && !nextLvl.unlocked) {
+                        nextLvl.unlocked = true;
+                        setTimeout(() => {
+                            const cards = levelMap.querySelectorAll('.level-card');
+                            if (cards[currentLevel]) {
+                                cards[currentLevel].classList.add('celebrate-pulse');
+                            }
+                        }, 100);
+                    }
+                }
+            }
+
+            // ==================== FINAL SCREEN ====================
+            function showFinalScreen() {
+                showScreen(finalScreen);
+                const total = gameStats.total;
+                const correct = gameStats.correct;
+                finalScore.textContent = `${correct}/${total}`;
+                const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+                const timedOutInfo = gameStats.timedOut > 0 ?
+                    `${gameStats.timedOut} Aufgabe(n) liefen in die Zeit ab. ` : '';
+                finalDetails.innerHTML = `
+                    <strong>Richtig beantwortet:</strong> ${correct} von ${total} Aufgaben (${pct}%)<br>
+                    ${timedOutInfo}
+                    <strong>Sterne:</strong> ${'⭐'.repeat(levelsData.reduce((sum, l) => sum + (levelResults[l.id]?.stars || 0), 0)) || '–'}
+                `;
+                finalSpeech.textContent = getRandomLine(characterLines.final);
+                speak(finalSpeech.textContent);
+
+                const allErrs = gameStats.errors;
+                if (allErrs.length > 0) {
+                    reviewBtn.style.display = 'inline-flex';
+                    errorReviewList.innerHTML = '';
+                    allErrs.forEach((err, i) => {
+                        const div = document.createElement('div');
+                        div.className = 'error-review-item';
+                        const chosenText = err.chosenIndex !== null ? err.options[err.chosenIndex] :
+                            '(nicht beantwortet)';
+                        const correctText = err.options[err.correctIndex];
+                        div.innerHTML = `
+                            <div class="err-q">Frage ${i+1}: ${err.question}</div>
+                            <div class="err-a">Deine Antwort: ${chosenText} ${err.timedOut ? '(Zeit abgelaufen)' : ''}</div>
+                            <div class="err-correct">Richtig: ${correctText}</div>
+                        `;
+                        errorReviewList.appendChild(div);
+                    });
+                    errorReviewContainer.style.display = 'block';
+                } else {
+                    reviewBtn.style.display = 'none';
+                    errorReviewContainer.style.display = 'none';
+                }
+            }
+
+            function toggleErrorReview() {
+                if (errorReviewContainer.style.display === 'none') {
+                    errorReviewContainer.style.display = 'block';
+                    reviewBtn.textContent = 'Fehler ausblenden';
+                } else {
+                    errorReviewContainer.style.display = 'none';
+                    reviewBtn.textContent = 'Fehler ansehen';
+                }
+            }
+
+            function resetGame() {
+                stopTimer();
+                levelResults = {};
+                allErrors = [];
+                gameStats = { correct: 0, total: 0, timedOut: 0, errors: [] };
+                levelsData.forEach(l => { l.unlocked = false;
+                    l.stars = 0; });
+                levelsData[0].unlocked = true;
+                reviewBtn.textContent = 'Fehler ansehen';
+                errorReviewContainer.style.display = 'none';
+                showScreen(startScreen);
+                speak('Neues Spiel! Viel Erfolg!');
+            }
+
+            // ==================== CONFETTI ====================
+            function spawnConfetti() {
+                const colors = ['#e8a832', '#ffd700', '#4caf50', '#c0392b', '#e67e22', '#f5c866', '#7bc26a', '#ff6b6b',
+                    '#ffcc00', '#5dade2', '#a569bd', '#f0b27a'
+                ];
+                const container = confettiContainer;
+                const pieces = 35;
+                for (let i = 0; i < pieces; i++) {
+                    const piece = document.createElement('div');
+                    piece.className = 'confetti-piece';
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const left = Math.random() * 100;
+                    const size = 8 + Math.random() * 10;
+                    const duration = 0.7 + Math.random() * 0.6;
+                    const delay = Math.random() * 0.25;
+                    const rotate = Math.random() * 360;
+                    piece.style.cssText = `
+                        left: ${left}%;
+                        width: ${size}px;
+                        height: ${size * (0.6 + Math.random() * 0.8)}px;
+                        background: ${color};
+                        animation-duration: ${duration}s;
+                        animation-delay: ${delay}s;
+                        border-radius: ${Math.random() > 0.5 ? '50%' : '3px'};
+                        transform: rotate(${rotate}deg);
+                    `;
+                    container.appendChild(piece);
+                    setTimeout(() => piece.remove(), (duration + delay) * 1000 + 100);
+                }
+            }
+
+            // ==================== INIT ====================
+            function init() {
+                levelsData.forEach((l, i) => { l.unlocked = i === 0; });
+                renderLevelMap();
+                showScreen(startScreen);
+                speak('Willkommen im Wald der Brüche! Ich bin Jascha, dein Begleiter. Zusammen schaffen wir das!');
+            }
+
+            // Globale Funktionen freigeben
+            window.showStart = showStart;
+            window.showLevelMap = showLevelMap;
+            window.startLevel = startLevel;
+            window.handleNext = handleNext;
+            window.resetGame = resetGame;
+            window.toggleErrorReview = toggleErrorReview;
+            window.toggleSound = toggleSound;
+
+            init();
+        })();
+    </script>
+</body>
+</html>
